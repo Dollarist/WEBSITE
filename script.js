@@ -131,3 +131,28 @@ function closeModal() {
 }
 
 loadApps();
+
+/* --- Build animated DOLLARIST letters --- */
+function initBrandAnimation() {
+  const word = document.getElementById("dollarist-word");
+  if (!word) return;
+
+  const text = "DOLLARIST";
+  word.innerHTML = text
+    .split("")
+    .map((ch) => `<span class="letter">${ch}</span>`)
+    .join("");
+
+  // Wait for letters to finish appearing (3.2s + fade), then hold whole word clearly
+  function runWholePulse() {
+    setTimeout(() => {
+      word.classList.add("whole");
+      setTimeout(() => word.classList.remove("whole"), 4500);
+    }, 3600);
+  }
+
+  runWholePulse();
+  setInterval(runWholePulse, 14000);
+}
+
+initBrandAnimation();

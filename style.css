@@ -318,3 +318,85 @@ footer a { color: var(--muted); }
   max-width: 95vw;
   border-radius: 10px;
 }
+
+/* --- Brand Title Layout --- */
+.brand-title {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.45em;
+  font-size: 2.5rem;
+  margin: 0 0 0.5rem;
+  letter-spacing: 0.04em;
+}
+
+.static-word {
+  color: var(--text);
+}
+
+/* --- Animated Gradient for DOLLARIST --- */
+.animated-word {
+  display: inline-flex;
+  font-weight: 800;
+}
+
+.animated-word .letter {
+  background: linear-gradient(
+    90deg,
+    #4f8cff 0%,
+    #ff8a3d 50%,
+    #3ddc84 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradientShift 6s ease-in-out infinite, letterCycle 14s infinite;
+}
+
+/* Slower gradient sweep left -> right -> left */
+@keyframes gradientShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Letter reveal rhythm */
+.animated-word .letter {
+  opacity: 0;
+}
+
+.animated-word .letter:nth-child(1) { animation-delay: 0s,   0.0s; }
+.animated-word .letter:nth-child(2) { animation-delay: 0s,   0.4s; }
+.animated-word .letter:nth-child(3) { animation-delay: 0s,   0.8s; }
+.animated-word .letter:nth-child(4) { animation-delay: 0s,   1.2s; }
+.animated-word .letter:nth-child(5) { animation-delay: 0s,   1.6s; }
+.animated-word .letter:nth-child(6) { animation-delay: 0s,   2.0s; }
+.animated-word .letter:nth-child(7) { animation-delay: 0s,   2.4s; }
+.animated-word .letter:nth-child(8) { animation-delay: 0s,   2.8s; }
+.animated-word .letter:nth-child(9) { animation-delay: 0s,   3.2s; }
+
+/* 14-second cycle:
+   letters appear one by one (0-4s),
+   full word holds (4-9s),
+   whole word fades out (9-10.5s),
+   empty pause then restarts (10.5-14s) */
+@keyframes letterCycle {
+  0%       { opacity: 0; }
+  3%       { opacity: 1; }
+  65%      { opacity: 1; }
+  75%      { opacity: 0; }
+  100%     { opacity: 0; }
+}
+
+/* Helper class to force whole word visible during hold phase */
+.animated-word.whole .letter {
+  opacity: 1 !important;
+}
+
+@media (max-width: 600px) {
+  .brand-title {
+    font-size: 1.8rem;
+  }
+}
