@@ -3,12 +3,16 @@
     "name": "Dollarist Offerwall",
     "slug": "dollarist-offerwall",
     "icon": "icons/offerwall.png",
-    "shortDesc": "This is a GPT app ,earn real money through Games,Ads,Surveys and Offers",
+    "shortDesc": "This is a GPT app, earn real money through games",
+    "longDesc": "Dollarist Offerwall lets you earn real rewards by completing simple tasks, testing games, and using partner offers. Track your progress and redeem rewards easily.",
     "version": "1.0.0",
     "size": "12 MB",
     "updated": "2026-12-20",
     "apkUrl": "apks/offerwall.apk",
-    "screenshots": [],
+    "screenshots": [
+      "screenshots/offerwall-1.png",
+      "screenshots/offerwall-2.png"
+    ],
     "playStore": false
   },
   {
@@ -16,11 +20,16 @@
     "slug": "dollarist-safari-tz",
     "icon": "icons/safari.png",
     "shortDesc": "Travel anywhere in Tanzania with Safari app",
+    "longDesc": "Dollarist Safari TZ helps you explore Tanzania with guides, travel information, and safari planning tools in one app.",
     "version": "1.0.0",
     "size": "8 MB",
     "updated": "2026-12-22",
     "apkUrl": "apks/safari.apk",
-    "screenshots": [],
+    "screenshots": [
+      "screenshots/safari-1.png",
+      "screenshots/safari-2.png",
+      "screenshots/safari-3.png"
+    ],
     "playStore": false
   }
 ]
