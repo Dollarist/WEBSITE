@@ -35,7 +35,7 @@ function renderCard(app) {
         ${app.updated ? `<span>${app.updated}</span>` : ""}
       </div>
       ${playBadge}
-      <a class="btn" href="${app.apkUrl}" download>⬇ Download APK</a>
+<a class="btn" href="${app.apkUrl}" download="${app.slug}.apk">⬇ Download APK (Android)</a>
     </article>
   `;
 }

@@ -3,26 +3,23 @@
     "name": "Dollarist Offerwall",
     "slug": "dollarist-offerwall",
     "icon": "icons/offerwall.png",
-    "shortDesc": "A short one-line description of what it does.",
+    "shortDesc": "This is a GPT app ,earn real money through Games,Ads,Surveys and Offers",
     "version": "1.0.0",
     "size": "12 MB",
     "updated": "2026-12-20",
-    "apkUrl": "https://github.com/YOURUSER/YOURREPO/releases/download/v1.0.0/first-app.apk",
-    "screenshots": [
-      "screenshots/first-app-1.png",
-      "screenshots/first-app-2.png"
-    ],
+    "apkUrl": "apks/offerwall.apk",
+    "screenshots": [],
     "playStore": false
   },
   {
     "name": "Dollarist Safari TZ",
-    "slug": "dollarist-safari TZ",
+    "slug": "dollarist-safari-tz",
     "icon": "icons/safari.png",
-    "shortDesc": "Another app you built.",
+    "shortDesc": "Travel anywhere in Tanzania with Safari app",
     "version": "1.0.0",
     "size": "8 MB",
     "updated": "2026-12-22",
-    "apkUrl": "https://github.com/YOURUSER/YOURREPO/releases/download/v2.1.0/second-app.apk",
+    "apkUrl": "apks/safari.apk",
     "screenshots": [],
     "playStore": false
   }
