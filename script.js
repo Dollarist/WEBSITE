@@ -1,24 +1,55 @@
-let currentApps = [];
+let allApps = [];
+let currentCategory = "All";
+let searchQuery = "";
 
 async function loadApps() {
   const grid = document.getElementById("app-grid");
   try {
     const res = await fetch("apps.json", { cache: "no-store" });
     if (!res.ok) throw new Error("Failed to load apps.json");
-    const apps = await res.json();
-    currentApps = apps;
+    allApps = await res.json();
 
-    if (!apps.length) {
+    if (!allApps.length) {
       grid.innerHTML = '<p class="empty">No apps yet — check back soon!</p>';
       return;
     }
 
-    grid.innerHTML = apps.map(renderCard).join("");
+    buildCategoryFilters();
+    renderApps();
     bindModalEvents();
+    bindControls();
   } catch (err) {
     console.error(err);
     grid.innerHTML = '<p class="empty">Could not load apps. Try refreshing.</p>';
   }
+}
+
+function renderApps() {
+  const grid = document.getElementById("app-grid");
+
+  const filtered = allApps.filter((app) => {
+    const matchesCategory =
+      currentCategory === "All" ||
+      (app.category && app.category.toLowerCase() === currentCategory.toLowerCase());
+
+    const q = searchQuery.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      app.name.toLowerCase().includes(q) ||
+      (app.shortDesc && app.shortDesc.toLowerCase().includes(q)) ||
+      (app.longDesc && app.longDesc.toLowerCase().includes(q)) ||
+      (app.category && app.category.toLowerCase().includes(q));
+
+    return matchesCategory && matchesSearch;
+  });
+
+  if (!filtered.length) {
+    grid.innerHTML = '<p class="empty">No apps match your search.</p>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map(renderCard).join("");
+  bindCardButtons();
 }
 
 function renderCard(app, index) {
@@ -37,38 +68,73 @@ function renderCard(app, index) {
         <span>v${app.version}</span>
         ${app.size ? `<span>${app.size}</span>` : ""}
         ${app.updated ? `<span>${app.updated}</span>` : ""}
+        ${app.category ? `<span>· ${app.category}</span>` : ""}
       </div>
       ${playBadge}
       <div class="card-actions">
-        <button class="btn btn-secondary" data-index="${index}">Details</button>
-        <a class="btn" href="${app.apkUrl}" download="${app.slug}.apk">⬇ APK</a>
+        <button class="btn btn-secondary" data-app="${app.slug}">Details</button>
+        <a class="btn" href="${app.apkUrl}" download="${app.slug}.apk" data-download="true">⬇ APK</a>
       </div>
     </article>
   `;
+}
+
+function buildCategoryFilters() {
+  const container = document.getElementById("category-filters");
+  const categories = ["All", ...new Set(allApps.map((a) => a.category).filter(Boolean))];
+
+  container.innerHTML = categories
+    .map(
+      (cat) =>
+        `<button class="filter-btn ${cat === currentCategory ? "active" : ""}" data-category="${cat}">${cat}</button>`
+    )
+    .join("");
+
+  container.querySelectorAll(".filter-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      currentCategory = btn.dataset.category;
+      container.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderApps();
+    });
+  });
+}
+
+function bindControls() {
+  const searchInput = document.getElementById("search-input");
+  searchInput.addEventListener("input", () => {
+    searchQuery = searchInput.value;
+    renderApps();
+  });
+}
+
+function bindCardButtons() {
+  document.querySelectorAll("[data-app]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const app = allApps.find((a) => a.slug === btn.dataset.app);
+      if (app) openModal(app);
+    });
+  });
+
+  document.querySelectorAll("[data-download]").forEach((link) => {
+    link.addEventListener("click", () => {
+      showToast("Download started — open the file on your Android phone to install.");
+    });
+  });
 }
 
 function bindModalEvents() {
   const modal = document.getElementById("modal");
   const modalBody = document.getElementById("modal-body");
 
-  document.querySelectorAll('[data-index]').forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const app = currentApps[Number(btn.dataset.index)];
-      openModal(app);
-    });
-  });
-
   modal.addEventListener("click", (e) => {
-    if (e.target.dataset.close === "true") {
-      closeModal();
-    }
+    if (e.target.dataset.close === "true") closeModal();
   });
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closeModal();
   });
 
-    // Fullscreen screenshot click
   modalBody.addEventListener("click", (e) => {
     if (e.target.tagName === "IMG" && e.target.closest(".shots")) {
       const viewer = document.createElement("div");
@@ -77,10 +143,20 @@ function bindModalEvents() {
       viewer.addEventListener("click", () => viewer.remove());
       document.body.appendChild(viewer);
     }
+
+    if (e.target.id === "modal-share-btn") {
+      shareApp(window._currentModalApp);
+    }
+
+    if (e.target.id === "modal-feedback-btn") {
+      const app = window._currentModalApp;
+      window.location.href = `mailto:support@dollarist.app?subject=Feedback: ${encodeURIComponent(app.name)}`;
+    }
   });
 }
 
 function openModal(app) {
+  window._currentModalApp = app;
   const modal = document.getElementById("modal");
   const modalBody = document.getElementById("modal-body");
 
@@ -96,6 +172,16 @@ function openModal(app) {
       `
       : "";
 
+  const changelogHtml =
+    app.changelog && app.changelog.length
+      ? `
+        <h3 class="modal-section-title">What's New in v${app.version}</h3>
+        <ul class="changelog-list">
+          ${app.changelog.map((item) => `<li>${item}</li>`).join("")}
+        </ul>
+      `
+      : "";
+
   modalBody.innerHTML = `
     <div class="modal-head">
       <img src="${app.icon}" alt="${app.name} icon" />
@@ -105,18 +191,31 @@ function openModal(app) {
           <span>v${app.version}</span>
           ${app.size ? `<span>${app.size}</span>` : ""}
           ${app.updated ? `<span>${app.updated}</span>` : ""}
+          ${app.category ? `<span>· ${app.category}</span>` : ""}
         </div>
       </div>
     </div>
 
     <p class="modal-longdesc">${app.longDesc || app.shortDesc}</p>
 
+    ${changelogHtml}
     ${shotsHtml}
 
     <div class="modal-actions">
-      <a class="btn" href="${app.apkUrl}" download="${app.slug}.apk">⬇ Download APK (Android)</a>
+      <a class="btn" href="${app.apkUrl}" download="${app.slug}.apk" data-download="true">⬇ Download APK (Android)</a>
+    </div>
+    <div class="modal-actions" style="margin-top: 0.75rem;">
+      <button class="btn btn-secondary" id="modal-share-btn">Share</button>
+      <button class="btn btn-secondary" id="modal-feedback-btn">Feedback</button>
     </div>
   `;
+
+  const dlBtn = modalBody.querySelector("[data-download]");
+  if (dlBtn) {
+    dlBtn.addEventListener("click", () => {
+      showToast("Download started — open the file on your Android phone to install.");
+    });
+  }
 
   modal.classList.add("open");
   modal.setAttribute("aria-hidden", "false");
@@ -130,7 +229,31 @@ function closeModal() {
   document.body.style.overflow = "";
 }
 
-loadApps();
+function shareApp(app) {
+  const shareData = {
+    title: app.name,
+    text: `${app.name} — ${app.shortDesc}`,
+    url: `https://dollarist.app/?app=${app.slug}`,
+  };
+
+  if (navigator.share) {
+    navigator.share(shareData).catch(() => {});
+  } else {
+    navigator.clipboard
+      .writeText(`${app.name} — ${app.shortDesc}\n${shareData.url}`)
+      .then(() => showToast("Link copied to clipboard!"))
+      .catch(() => showToast("Could not copy link."));
+  }
+}
+
+let toastTimer;
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+}
 
 /* --- Build animated DOLLARIST letters --- */
 function initBrandAnimation() {
@@ -143,7 +266,6 @@ function initBrandAnimation() {
     .map((ch) => `<span class="letter">${ch}</span>`)
     .join("");
 
-  // Wait for letters to finish appearing (3.2s + fade), then hold whole word clearly
   function runWholePulse() {
     setTimeout(() => {
       word.classList.add("whole");
@@ -156,3 +278,4 @@ function initBrandAnimation() {
 }
 
 initBrandAnimation();
+loadApps();

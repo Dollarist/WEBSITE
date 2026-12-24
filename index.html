@@ -17,16 +17,41 @@
     <p>Android apps currently in progress — download the APK directly while they're on the way to the Play Store.</p>
   </header>
 
-  <div class="notice">
-    ⚠️ <strong>Android only:</strong> These are direct APK downloads for Android devices. You may need to enable
-    <strong>"Install from unknown sources"</strong> on your phone.
-  </div>
-
   <main>
+    <div class="notice">
+      ⚠️ <strong>Android only:</strong> These are direct APK downloads for Android devices. You may need to enable <strong>"Install from unknown sources"</strong> on your phone.
+    </div>
+
+    <!-- Search and Category Filters -->
+    <div class="controls">
+      <input
+        type="search"
+        id="search-input"
+        class="search-input"
+        placeholder="Search apps..."
+        aria-label="Search apps"
+      />
+      <div id="category-filters" class="filters"></div>
+    </div>
+
     <section id="app-grid" class="grid" aria-live="polite">
       <p class="loading">Loading apps…</p>
     </section>
   </main>
+
+  <!-- App Detail Popup -->
+  <div id="modal" class="modal" aria-hidden="true">
+    <div class="modal-backdrop" data-close="true"></div>
+    <div class="modal-content" role="dialog" aria-modal="true">
+      <button class="modal-close" data-close="true" aria-label="Close">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Download Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
 
   <footer>
     <p>
