@@ -7,9 +7,9 @@
     "shortDesc": "This is a GPT app, earn real money through games",
     "longDesc": "Dollarist Offerwall lets you earn real rewards by completing simple tasks, testing games, and using partner offers. Track your progress and redeem rewards easily.",
     "version": "1.0.0",
-    "size": "12 MB",
+    "size": "33 MB",
     "updated": "2026-12-20",
-    "apkUrl": "apks/offerwall.apk",
+    "apkUrl": "https://github.com/Dollarist/WEBSITE/releases/download/v1.0.0/offerwall.apk",
     "screenshots": [
       "screenshots/offerwall-1.png",
       "screenshots/offerwall-2.png"
