@@ -13,7 +13,7 @@
     "screenshots": [
       "screenshots/offerwall-1.png",
       "screenshots/offerwall-2.png"
-    ],
+    ], 
     "changelog": [
       "Initial release",
       "Added game offers and reward tracking"
